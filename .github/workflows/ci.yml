@@ -19,7 +19,11 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check
       - run: uv run ruff format --check
-      - run: uv run ty check
+      # On Linux, ty treats the macOS-only Foundation import in app.py as
+      # unreachable, so its ty: ignore comment is unused there.
+      - run: >-
+          uv run ty check --config
+          'overrides=[{include=["src/insolvent/app.py"], rules={unused-ignore-comment="ignore"}}]'
 
   actions-lock:
     runs-on: ubuntu-latest
