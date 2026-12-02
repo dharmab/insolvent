@@ -10,15 +10,20 @@ permissions:
 
 jobs:
   lint:
-    # macOS is required so that pyobjc installs and ty can resolve the Foundation import.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.1
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: make lint
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      # On Linux, ty treats the macOS-only Foundation import in app.py as
+      # unreachable, so its ty: ignore comment is unused there.
+      - run: >-
+          uv run ty check --config
+          'overrides=[{include=["src/insolvent/app.py"], rules={unused-ignore-comment="ignore"}}]'
 
   actions-lock:
     runs-on: ubuntu-latest
