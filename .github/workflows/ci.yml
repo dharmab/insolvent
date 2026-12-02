@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+      - run: gh extension install github/gh-actions-lock --pin v0.4.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: gh actions-lock --verify
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: astral-sh/setup-uv@v10.4.1
         with:
           enable-cache: true
@@ -24,14 +30,3 @@ jobs:
       - run: >-
           uv run ty check --config
           'overrides=[{include=["src/insolvent/app.py"], rules={unused-ignore-comment="ignore"}}]'
-
-  actions-lock:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - run: gh extension install github/gh-actions-lock --pin v0.4.1
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - run: gh actions-lock --verify
-        env:
-          GH_TOKEN: ${{ github.token }}
