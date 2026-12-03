@@ -1,7 +1,7 @@
 [project]
 name = "insolvent"
 version = "0.1.0"
-description = "Remove text and caption bars from images with inpainting, and crop them"
+description = "A tiny image editor for quick edits"
 readme = "README.md"
 authors = [
     { name = "Dharma Bellamkonda", email = "dharma.bellamkonda@gmail.com" }

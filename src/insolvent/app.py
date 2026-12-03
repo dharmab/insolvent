@@ -1,4 +1,4 @@
-"""Insolvent Image Editor: remove text, caption bars, and crop images."""
+"""Insolvent Image Editor: erase content and caption bars, and crop images."""
 
 import sys
 from collections.abc import Callable
@@ -698,14 +698,14 @@ class MainWindow(QMainWindow):
         self.redo_action = self._action(
             "Redo", self.redo, key.Redo, "arrow.uturn.forward"
         )
-        self.remove_action = self._action(
-            "Erase Text",
-            self.remove_text,
+        self.erase_action = self._action(
+            "Erase Content",
+            self.erase_content,
             ["Return", "Enter"],
             "wand.and.stars",
-            "Erase painted text (Return)",
+            "Erase painted content (Return)",
         )
-        self.remove_action.setIconText("Erase")
+        self.erase_action.setIconText("Erase")
         self.caption_action = self._action(
             "Remove Caption Bar",
             self.remove_caption_bar,
@@ -721,7 +721,7 @@ class MainWindow(QMainWindow):
         )
         self.crop_action.setCheckable(True)
         self.crop_action.toggled.connect(self._set_crop_mode)
-        # Return and Esc are shared with Erase Text and Clear Paint. Only one
+        # Return and Esc are shared with Erase Content and Clear Paint. Only one
         # action of each pair is enabled at a time, so the shortcuts don't conflict.
         # Apply Crop and Cancel Crop are visible only in crop mode.
         self.apply_crop_action = self._action(
@@ -789,7 +789,7 @@ class MainWindow(QMainWindow):
         edit_menu.addActions([self.undo_action, self.redo_action])
         edit_menu.addSeparator()
         edit_menu.addActions(
-            [self.remove_action, self.caption_action, self.clear_action]
+            [self.erase_action, self.caption_action, self.clear_action]
         )
         edit_menu.addSeparator()
         edit_menu.addActions(
@@ -845,7 +845,7 @@ class MainWindow(QMainWindow):
         )
         bar.addSeparator()
         bar.addWidget(self._brush_control())
-        bar.addActions([self.clear_action, self.remove_action])
+        bar.addActions([self.clear_action, self.erase_action])
         bar.addSeparator()
         bar.addAction(self.caption_action)
 
@@ -907,7 +907,8 @@ class MainWindow(QMainWindow):
             )
         else:
             self.statusBar().showMessage(
-                "Paint over text, then press Return. Right-drag to erase paint."
+                "Paint over content, then press Return to erase it. "
+                "Right-drag to erase paint."
             )
 
     def _update_actions(self):
@@ -922,7 +923,7 @@ class MainWindow(QMainWindow):
         self.undo_action.setEnabled(bool(self.undo_stack) and not busy)
         self.redo_action.setEnabled(bool(self.redo_stack) and not busy)
         self.clear_action.setEnabled(can_paint)
-        self.remove_action.setEnabled(can_paint)
+        self.erase_action.setEnabled(can_paint)
         self.caption_action.setEnabled(can_paint)
         self.crop_action.setEnabled(can_edit)
         self.apply_crop_action.setEnabled(can_crop)
@@ -944,7 +945,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self,
             f"About {APP_NAME}",
-            f"<b>{APP_NAME}</b><p>Remove text and caption bars from images, and crop them.</p>"
+            f"<b>{APP_NAME}</b><p>Erase content and caption bars from images, and crop them.</p>"
             "<p>Inpainting uses the LaMa model (Apache 2.0).</p>",
         )
 
@@ -1119,15 +1120,15 @@ class MainWindow(QMainWindow):
         ]
         self._commit(result.copy())
 
-    def remove_text(self):
+    def erase_content(self):
         if self.rgba is None:
             return
         if not self.canvas.has_mask():
-            self.statusBar().showMessage("Paint over the text to remove first.", 4000)
+            self.statusBar().showMessage("Paint over the content to erase first.", 4000)
             return
         mask = self.canvas.mask_array()
         rgb = self.rgba[..., :3].copy()
-        self._start(lambda: inpaint.inpaint(rgb, mask), "Removing text…")
+        self._start(lambda: inpaint.inpaint(rgb, mask), "Erasing content…")
 
     def remove_caption_bar(self):
         if self.rgba is None:
@@ -1164,9 +1165,10 @@ class MainWindow(QMainWindow):
             self._update_actions()
             QMessageBox.information(
                 self,
-                "No caption bar found.",
-                "The image has no dark bar across its full width. "
-                "To remove other text, paint over it and press Return.",
+                "The caption bar wasn't detected.",
+                "Clear top and bottom edges across the full image width weren't "
+                "found. To erase the caption bar or other content, paint over it "
+                "and press Return.",
             )
             return
         assert self.rgba is not None
@@ -1178,7 +1180,7 @@ class MainWindow(QMainWindow):
         self._finish_thread()
         self._show_hint()
         self._update_actions()
-        QMessageBox.critical(self, "The text can't be removed.", message)
+        QMessageBox.critical(self, "The content can't be erased.", message)
 
 
 def _app_icon() -> QIcon:
