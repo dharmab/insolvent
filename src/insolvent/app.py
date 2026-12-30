@@ -617,9 +617,9 @@ class Canvas(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.resize(1200, 800)
         self.setUnifiedTitleAndToolBarOnMac(True)
         self.setWindowTitle(APP_NAME)
-        self.resize(1200, 800)
         self.canvas = Canvas()
         self.setCentralWidget(self.canvas)
         self.setAcceptDrops(True)
